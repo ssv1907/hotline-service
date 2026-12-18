@@ -59,6 +59,14 @@ It answers incoming SIP calls, routes callers either directly to a primary-langu
 └── public/                    # Static assets, audio records, and modular client JS
 ```
 
+## Documentation
+
+Detailed server setup and systemd service guides are available in the **[Project Wiki](../../wiki)**:
+
+1. **[Telephony Setup (Drachtio & FreeSWITCH)](../../wiki/Telephony%E2%80%90Setup)** — Building from source, SIP profiles, ACLs, and systemd units.
+2. **[AI Services (Whisper & LLM)](../../wiki/AI%E2%80%90Services)** — Setting up `whisper.service` and `llama.service` with `EnvironmentFile`.
+3. **[Application Deployment & SSL](../../wiki/App%E2%80%90Deployment)** — Node.js 22+ via `nvm`, TLS certificates, `.env` configuration, and `hotline.service`.
+
 ## Prerequisites
 
 - **Node.js** `>= 22.13.0` (uses built-in `node:sqlite` and `process.loadEnvFile`)
