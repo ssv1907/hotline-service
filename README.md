@@ -18,6 +18,11 @@ It answers incoming SIP calls, routes callers either directly to a primary-langu
   - Scheduled morning summary (`DIGEST_ENABLED`) at `DIGEST_TIME` for the previous day.
   - On-demand `.xlsx` (ExcelJS) spreadsheet export and browser-native printable reports (`/print`) supporting all Unicode scripts.
 
+## Screenshots
+<img width="1710" height="907" alt="scr1" src="https://github.com/user-attachments/assets/f3918864-3f20-4290-88af-dd0e8d783b24" />
+<img width="1700" height="893" alt="scr3" src="https://github.com/user-attachments/assets/755d2c5c-ebbd-47af-b247-61c72b9509d5" />
+<img width="1708" height="897" alt="scr2" src="https://github.com/user-attachments/assets/43597fab-0765-49d8-8866-99411031edbb" />
+
 ## Project Structure
 
 ```text
