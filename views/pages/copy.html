@@ -1,0 +1,136 @@
+<!-- views/pages/copy.html -->
+<!doctype html>
+<html lang="<%= it.lang || 'en' %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= it.t('copy.title', { id: it.call.id }) %></title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      }
+      .card {
+        max-width: 420px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 16px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      }
+      .status {
+        font-size: 15px;
+        font-weight: 700;
+        color: #16a34a;
+        margin-bottom: 10px;
+      }
+      textarea {
+        width: 100%;
+        height: 110px;
+        padding: 8px 10px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: #1e293b;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        resize: none;
+        margin-bottom: 12px;
+      }
+      .actions {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn {
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      .btn-primary {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="copyCard"
+      class="card"
+      data-msg-success="<%= it.t('copy.success', { id: it.call.id }) %>"
+      data-msg-fallback="<%= it.t('copy.fallback') %>"
+    >
+      <div id="statusMsg" class="status"><%= it.t('copy.progress', { id: it.call.id }) %></div>
+      <textarea id="copySource" readonly><%= it.call.transcript || '' %></textarea>
+      <div class="actions">
+        <button type="button" id="copyBtn" class="btn btn-primary"><%= it.t('action.copy') %></button>
+        <button type="button" id="closeBtn" class="btn"><%= it.t('action.close') %></button>
+      </div>
+    </div>
+
+    <script>
+      try {
+        window.resizeTo(440, 270)
+      } catch {}
+
+      const card = document.getElementById('copyCard')
+      const source = document.getElementById('copySource')
+      const statusMsg = document.getElementById('statusMsg')
+      const copyBtn = document.getElementById('copyBtn')
+      const closeBtn = document.getElementById('closeBtn')
+
+      function fallbackCopy() {
+        source.focus()
+        source.select()
+        source.setSelectionRange(0, source.value.length)
+        return document.execCommand('copy')
+      }
+
+      async function performCopy(autoClose = true) {
+        let copied = false
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(source.value)
+            copied = true
+          } else {
+            copied = fallbackCopy()
+          }
+        } catch {
+          copied = fallbackCopy()
+        }
+
+        if (copied) {
+          statusMsg.style.color = '#16a34a'
+          statusMsg.textContent = card.dataset.msgSuccess || ''
+          if (autoClose) {
+            setTimeout(() => window.close(), 700)
+          }
+        } else {
+          statusMsg.style.color = '#d97706'
+          statusMsg.textContent = card.dataset.msgFallback || ''
+          source.focus()
+          source.select()
+        }
+      }
+
+      copyBtn.addEventListener('click', () => performCopy(true))
+      closeBtn.addEventListener('click', () => window.close())
+
+      performCopy(true)
+    </script>
+  </body>
+</html>

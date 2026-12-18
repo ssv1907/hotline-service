@@ -1,0 +1,42 @@
+<!-- views/partials/calls_table.html -->
+<% const sortLink = (col, label) => { const isCurrent = it.query.sort === col; const nextOrder = isCurrent && it.query.order === 'asc' ? 'desc' : 'asc'; const arrow = isCurrent ? (it.query.order === 'asc' ? ' ↑' : ' ↓') : ''; const params = new URLSearchParams(); if (it.query.search) params.set('search',
+it.query.search); if (it.query.status) params.set('status', it.query.status); if (it.query.limit) params.set('limit', String(it.query.limit)); params.set('sort', col); params.set('order', nextOrder); params.set('page', '1'); return `<a
+  href="/?${params.toString()}"
+  class="hover:text-blue-600 dark:hover:text-blue-400 inline-flex items-center gap-1 transition-colors"
+  >${label}${arrow}</a
+>`; }; %>
+
+<div
+  id="calls-table-card"
+  data-current-limit="<%= it.pagination.pageSize %>"
+  data-total-items="<%= it.pagination.totalItems %>"
+  data-whisper-job="<%= it.whisperJob ? JSON.stringify(it.whisperJob) : '' %>"
+  class="rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden transition-colors duration-200"
+>
+  <div class="overflow-x-auto">
+    <table class="w-full table-fixed divide-y divide-slate-200/80 dark:divide-slate-800 text-sm">
+      <thead class="bg-slate-50/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-semibold text-xs uppercase tracking-wider">
+        <tr>
+          <th class="w-16 px-4 py-3.5 text-left"><%~ sortLink('id', it.t('table.id')) %></th>
+          <th class="w-28 px-4 py-3.5 text-left"><%~ sortLink('callDate', it.t('table.date')) %></th>
+          <th class="w-24 px-4 py-3.5 text-left"><%~ sortLink('callTime', it.t('table.time')) %></th>
+          <th class="w-20 px-4 py-3.5 text-left"><%~ sortLink('durationSec', it.t('table.duration')) %></th>
+          <th class="w-36 px-4 py-3.5 text-left"><%~ sortLink('caller', it.t('table.caller')) %></th>
+          <th class="w-60 px-4 py-3.5 text-left"><%= it.t('table.audio') %></th>
+          <th class="px-4 py-3.5 text-left"><%= it.t('table.transcript') %></th>
+          <th class="w-36 px-4 py-3.5 text-left"><%~ sortLink('status', it.t('table.status')) %></th>
+          <th class="w-14 px-4 py-3.5 text-center"></th>
+        </tr>
+      </thead>
+      <tbody id="calls-table-body" class="divide-y divide-slate-200/80 dark:divide-slate-800">
+        <% if (it.rows.length === 0) { %>
+        <tr>
+          <td colspan="9" class="px-4 py-12 text-center text-slate-500 dark:text-slate-400"><%= it.t('table.empty') %></td>
+        </tr>
+        <% } %> <% for (const row of it.rows) { %> <%~ include('../partials/calls_row', { row, whisperJob: it.whisperJob, t: it.t }) %> <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <%~ include('../partials/pagination', it) %>
+</div>

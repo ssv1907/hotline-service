@@ -1,0 +1,89 @@
+<!-- views/partials/filters.html -->
+<% const q = it.query || {}; const dates = it.defaultDates || {}; const statuses = [ { value: '', label: it.t('filter.statusAll') }, { value: 'new', label: it.t('filter.statusOption', { label: it.t('status.new') }) }, { value: 'done', label: it.t('filter.statusOption', { label: it.t('status.done') }) }, { value:
+'transcribing', label: it.t('filter.statusOption', { label: it.t('status.transcribing') }) }, { value: 'error', label: it.t('filter.statusOption', { label: it.t('status.error') }) } ]; %>
+<div id="filters-panel" class="rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 mb-5 transition-colors duration-200">
+  <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+    <form method="GET" action="/" class="flex flex-wrap items-center gap-2.5 flex-1">
+      <div class="flex-1 min-w-[220px]">
+        <input
+          type="text"
+          name="search"
+          value="<%= q.search || '' %>"
+          placeholder="<%= it.t('filter.search') %>"
+          aria-label="<%= it.t('filter.search') %>"
+          class="w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+        />
+      </div>
+
+      <div class="relative w-52">
+        <select
+          name="status"
+          aria-label="<%= it.t('filter.statusAria') %>"
+          class="w-full h-10 appearance-none rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-3.5 pr-9 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors cursor-pointer"
+        >
+          <% for (const item of statuses) { %> <% if ((q.status || '') === item.value) { %>
+          <option value="<%= item.value %>" selected><%= item.label %></option>
+          <% } else { %>
+          <option value="<%= item.value %>"><%= item.label %></option>
+          <% } %> <% } %>
+        </select>
+        <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+          <svg xmlns="http://w3.org" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </div>
+
+      <input type="hidden" name="sort" value="<%= q.sort || 'id' %>" />
+      <input type="hidden" name="order" value="<%= q.order || 'desc' %>" />
+      <% if (q.limit) { %>
+      <input type="hidden" name="limit" value="<%= q.limit %>" />
+      <% } %>
+
+      <div class="flex items-center gap-2">
+        <button type="submit" class="h-10 inline-flex items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 transition-colors cursor-pointer">
+          <%= it.t('action.search') %>
+        </button>
+        <a
+          href="<%= q.limit ? `/?limit=${q.limit}` : '/' %>"
+          class="h-10 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800 px-3.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700 transition-colors"
+        >
+          <%= it.t('action.reset') %>
+        </a>
+      </div>
+    </form>
+
+    <form method="GET" action="/export" class="flex flex-wrap items-center gap-2 border-t xl:border-t-0 xl:border-l pt-3 xl:pt-0 xl:pl-3.5 border-slate-200/80 dark:border-slate-800">
+      <input
+        type="date"
+        name="date_from"
+        title="<%= it.t('filter.dateFrom') %>"
+        aria-label="<%= it.t('filter.dateFrom') %>"
+        value="<%= dates.from || '' %>"
+        class="h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm text-slate-900 dark:text-slate-100 dark:[color-scheme:dark] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-colors"
+      />
+      <input
+        type="date"
+        name="date_to"
+        title="<%= it.t('filter.dateTo') %>"
+        aria-label="<%= it.t('filter.dateTo') %>"
+        value="<%= dates.to || '' %>"
+        class="h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm text-slate-900 dark:text-slate-100 dark:[color-scheme:dark] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-colors"
+      />
+      <button type="submit" name="format" value="xlsx" class="h-10 inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition-colors cursor-pointer">Excel</button>
+      <button
+        type="submit"
+        formaction="/print"
+        formtarget="_blank"
+        title="<%= it.t('action.print') %>"
+        aria-label="<%= it.t('action.print') %>"
+        class="h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+      >
+        <svg xmlns="http://w3.org" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span><%= it.t('action.print') %></span>
+      </button>
+    </form>
+  </div>
+</div>
