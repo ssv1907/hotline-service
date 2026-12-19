@@ -23,6 +23,8 @@ if (fs.existsSync(envPath)) {
   process.loadEnvFile(envPath)
 }
 
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'))
+
 const webPort = parseInt(process.env.WEB_PORT || '443', 10)
 const appHost = process.env.APP_HOST || '127.0.0.1'
 const defaultBaseUrl = webPort === 443 ? `https://${appHost}` : `http://${appHost}:${webPort}`
@@ -53,12 +55,12 @@ export const LANGUAGES = {
 export const DTMF_LANGUAGE_MAP = {
   1: 'en',
   2: 'zh',
-  // 3: 'de',
-  // 4: 'es',
+  3: 'de',
+  4: 'es',
   5: 'fr',
-  // 6: 'hi',
-  // 7: 'ko',
-  // 8: 'sq',
+  6: 'hi',
+  7: 'ko',
+  8: 'sq',
 }
 
 /**
@@ -74,6 +76,7 @@ export function getLanguageConfig(langCode) {
 const primaryLangConfig = getLanguageConfig(primaryLanguage)
 
 export const config = {
+  version: pkg.version,
   webPort,
   appBaseUrl: (process.env.APP_BASE_URL || defaultBaseUrl).replace(/\/+$/, ''),
   companyName: String(process.env.COMPANY_NAME || 'Corporate Hotline').trim(),

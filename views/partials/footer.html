@@ -1,9 +1,61 @@
-<!-- views/partials/footer.html -->
+<!--
+  @file views/partials/footer.html
+  @copyright 2026 Sergey Sergeev
+  SPDX-License-Identifier: Apache-2.0
+-->
+<% const p = it.pagination || { page: 1, totalPages: 1, totalItems: 0, pageSize: 10 }; const q = it.query || {}; const pageLink = (targetPage) => { const params = new URLSearchParams(); if (q.search) params.set('search', q.search); if (q.status) params.set('status', q.status); if (q.sort) params.set('sort', q.sort); if
+(q.order) params.set('order', q.order); if (q.limit) params.set('limit', String(q.limit)); params.set('page', String(targetPage)); return `/?${params.toString()}`; }; const cur = p.page; const total = p.totalPages; const slots = []; if (total <= 7) { for (let i = 1; i <= total; i++) slots.push(i); } else if (cur <= 4)
+{ slots.push(1, 2, 3, 4, 5, '…', total); } else if (cur >= total - 3) { slots.push(1, '…', total - 4, total - 3, total - 2, total - 1, total); } else { slots.push(1, '…', cur - 1, cur, cur + 1, '…', total); } %>
 <footer class="mt-auto border-t border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
-  <div class="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-    <div>&copy; <%= new Date().getFullYear() %> <%= it.t('app.footer') %></div>
-    <div class="flex items-center gap-3">
-      <span class="font-mono">v3.0.0-beta</span>
+  <div class="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr] text-xs text-slate-500 dark:text-slate-400">
+    <div class="sm:justify-self-start">
+      &copy; <%= new Date().getFullYear() %> <%= it.t('footer.authorPrefix') %>
+      <a href="https://github.com/ssv1907" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"><%= it.t('footer.authorName') %></a>
+    </div>
+
+    <div class="sm:justify-self-center">
+      <% if (total > 1) { %>
+      <nav aria-label="Pagination" class="inline-flex items-center gap-1 tabular-nums">
+        <% if (cur > 1) { %>
+        <a href="<%= pageLink(cur - 1) %>" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="<%= it.t('pagination.prev') %>">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </a>
+        <% } else { %>
+        <span aria-disabled="true" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-400 opacity-35 select-none">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </span>
+        <% } %> <% for (const slot of slots) { %> <% if (slot === '…') { %>
+        <span class="w-7 h-7 inline-flex items-center justify-center text-slate-400 select-none">…</span>
+        <% } else { %>
+        <a href="<%= pageLink(slot) %>" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-xs font-semibold transition-colors <%= cur === slot ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800' %>"><%= slot %></a>
+        <% } %> <% } %> <% if (cur < total) { %>
+        <a href="<%= pageLink(cur + 1) %>" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="<%= it.t('pagination.next') %>">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>
+        <% } else { %>
+        <span aria-disabled="true" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-400 opacity-35 select-none">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+        <% } %>
+      </nav>
+      <% } %>
+    </div>
+
+    <div class="sm:justify-self-end flex items-center gap-3">
+      <a href="https://www.apache.org/licenses/LICENSE-2.0.txt" target="_blank" rel="noopener noreferrer" class="inline-flex items-center overflow-hidden rounded-md text-[11px] font-mono border border-slate-300/80 dark:border-slate-700 shadow-2xs hover:opacity-90 transition-opacity" title="<%= it.t('footer.licenseName') %>">
+        <span class="px-2 py-0.5 bg-slate-700 text-slate-100 dark:bg-slate-800 dark:text-slate-300">License</span>
+        <span class="px-2 py-0.5 bg-blue-600 text-white font-semibold">Apache 2.0</span>
+      </a>
+
+      <span class="font-mono">Release v<%= it.appVersion %></span>
     </div>
   </div>
 </footer>

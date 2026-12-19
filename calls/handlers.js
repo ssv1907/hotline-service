@@ -82,12 +82,13 @@ export function createCallsHandlers(eta) {
 
       const result = getCallsPaginated({ search, status, sort, order, page, pageSize })
 
-      const html = eta.render('pages/index', {
+      const html = eta.render('index', {
         lang,
         t,
         clientDict,
         supportedLangs,
         companyName: config.companyName,
+        appVersion: config.version,
         title: t('app.title'),
         health: getHealthSnapshot(),
         activeCalls: getActiveCalls(),

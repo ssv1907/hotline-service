@@ -6,40 +6,33 @@
 
 /**
  * Responsive viewport-height calculator that automatically adjusts table page size
- * and persists the optimal row count in the `tableLimit` cookie.
+ * and persists the optimal row count in the `tableLimit` cookie without post-render layout shifts.
  */
 
+const FIXED_ROW_HEIGHT = 54
+
 /**
- * Calculates the maximum number of table rows that fit within the current viewport height.
+ * Computes the maximum number of fixed-height rows that fit cleanly above the footer.
  */
 function calculateOptimalRows() {
   const tableCard = document.getElementById('calls-table-card')
-  const tbody = document.getElementById('calls-table-body')
-  if (!tableCard || !tbody) return null
+  if (!tableCard) return null
 
-  const header = document.querySelector('header')
   const footer = document.querySelector('footer')
   const main = document.querySelector('main')
   const thead = tableCard.querySelector('thead')
-  const paginationBar = document.getElementById('pagination-bar')
 
-  const headerH = header ? header.offsetHeight : 68
-  const footerH = footer ? footer.offsetHeight : 52
-  const tableTopOffset = tableCard.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0)
+  const footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight - 48
+  const cardTop = tableCard.getBoundingClientRect().top
   const theadH = thead ? thead.offsetHeight : 44
-  const paginationH = paginationBar ? paginationBar.offsetHeight : 48
   const mainBottomPad = main ? parseFloat(getComputedStyle(main).paddingBottom) || 20 : 20
 
-  const firstRow = tbody.querySelector('tr')
-  const rowH = firstRow && firstRow.offsetHeight > 30 ? firstRow.offsetHeight : 53
-
-  const availableForRows = window.innerHeight - headerH - Math.max(0, tableTopOffset) - theadH - paginationH - footerH - mainBottomPad - 8
-
-  return Math.max(4, Math.min(50, Math.floor(availableForRows / rowH)))
+  const availableForRows = Math.max(0, footerTop - cardTop - theadH - mainBottomPad - 2)
+  return Math.max(4, Math.min(50, Math.floor(availableForRows / FIXED_ROW_HEIGHT)))
 }
 
 /**
- * Applies the optimal row limit on initial load and debounced window resize events.
+ * Applies the optimal row limit on initial load (only when cookie is absent or window resized).
  */
 export function initResponsivePagination() {
   const tableCard = document.getElementById('calls-table-card')
