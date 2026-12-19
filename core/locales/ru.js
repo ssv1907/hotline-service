@@ -123,4 +123,8 @@ export default {
   'error.notFound': 'Запись не найдена',
   'error.fileMissing': 'Аудиофайл не найден на диске',
   'error.copyFailed': 'Не удалось скопировать текст',
+
+  'footer.authorPrefix': 'Разработка и архитектура:',
+  'footer.authorName': 'Сергей Сергеев',
+  'footer.licenseName': 'Лицензия Apache 2.0',
 }

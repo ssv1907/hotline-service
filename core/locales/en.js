@@ -125,4 +125,8 @@ export default {
   'error.notFound': 'Record not found',
   'error.fileMissing': 'Audio file not found on disk',
   'error.copyFailed': 'Failed to copy text',
+
+  'footer.authorPrefix': 'Architecture & development:',
+  'footer.authorName': 'Sergey Sergeev',
+  'footer.licenseName': 'Apache License 2.0',
 }

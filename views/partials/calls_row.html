@@ -1,7 +1,7 @@
 <!-- views/partials/calls_row.html -->
 <% const totalSec = Number(it.row.durationSec) || 0; const mins = String(Math.floor(totalSec / 60)).padStart(2, '0'); const secs = String(totalSec % 60).padStart(2, '0'); const formattedDuration = `${mins}:${secs}`; const isNew = it.row.status === 'new'; const formatStageLabel = (stage) => typeof stage === 'object' &&
 stage?.key ? it.t(stage.key, stage.params || {}) : it.t(String(stage || '')); %>
-<tr data-call-id="<%= it.row.id %>" class="transition-colors <%= isNew ? 'bg-blue-50/30 dark:bg-blue-950/10 hover:bg-blue-50/60 dark:hover:bg-blue-950/20' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40' %>">
+<tr data-call-id="<%= it.row.id %>" class="h-[54px] transition-colors <%= isNew ? 'bg-blue-50/30 dark:bg-blue-950/10 hover:bg-blue-50/60 dark:hover:bg-blue-950/20' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40' %>">
   <td class="px-4 py-3.5 whitespace-nowrap font-mono text-xs text-slate-500 dark:text-slate-400">#<%= it.row.id %></td>
 
   <td class="px-4 py-3.5 whitespace-nowrap text-slate-700 dark:text-slate-300"><%= it.row.callDate %></td>
