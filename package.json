@@ -29,6 +29,12 @@
     "eta": "^4.6.0",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
+    "express-rate-limit": "^7.5.0",
     "nodemailer": "^10.6.0"
+  },
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.1",
+    "glob": "^14.0.6"
   }
 }
