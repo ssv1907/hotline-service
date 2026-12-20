@@ -10,6 +10,8 @@
  * foreign-language calls into the primary language with artifact retries, and tracks LLM health.
  */
 
+import http from 'node:http'
+import https from 'node:https'
 import { config, LANGUAGES, getLanguageConfig } from '../core/config.js'
 import { createLogger } from '../core/logger.js'
 
@@ -19,12 +21,12 @@ let activeSpellcheckCallId = null
 let lastServerOk = false
 
 /**
- * Calculates a dynamic HTTP timeout (90s–600s) scaled to the transcript length.
+ * Calculates a dynamic HTTP timeout (180s–900s) scaled to the transcript length.
  */
 function calculateLlmTimeoutMs(rawText) {
   const textLen = String(rawText || '').length
-  const dynamicMs = 60000 + textLen * 250
-  return Math.min(600000, Math.max(90000, dynamicMs))
+  const dynamicMs = 120000 + textLen * 300
+  return Math.min(900000, Math.max(180000, dynamicMs))
 }
 
 /**
@@ -62,6 +64,50 @@ function sanitizeLlmOutput(rawOutput, originalInput) {
   }
 
   return text
+}
+
+/**
+ * Sends a JSON POST request via native `node:http`/`node:https` without Undici's 5-minute header timeout.
+ */
+function postJsonRequest(urlStr, payloadObj, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const url = new URL(urlStr)
+    const client = url.protocol === 'https:' ? https : http
+    const bodyBuffer = Buffer.from(JSON.stringify(payloadObj), 'utf8')
+
+    const req = client.request(
+      {
+        protocol: url.protocol,
+        hostname: url.hostname,
+        port: url.port || (url.protocol === 'https:' ? 443 : 80),
+        path: `${url.pathname}${url.search}`,
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': bodyBuffer.length,
+        },
+      },
+      (res) => {
+        const chunks = []
+        res.on('data', (chunk) => chunks.push(chunk))
+        res.on('end', () => {
+          resolve({
+            ok: res.statusCode >= 200 && res.statusCode < 300,
+            status: res.statusCode,
+            text: Buffer.concat(chunks).toString('utf8'),
+          })
+        })
+      },
+    )
+
+    req.setTimeout(timeoutMs, () => {
+      req.destroy(new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s`))
+    })
+
+    req.on('error', reject)
+    req.write(bodyBuffer)
+    req.end()
+  })
 }
 
 /**
@@ -112,27 +158,25 @@ export function getSpellcheckStatus() {
  * Sends a chat completion request to the configured OpenAI-compatible LLM server.
  */
 async function requestLlmCompletion(messages, maxTokens, timeoutMs, originalInput = '', temperature = 0.15) {
-  const res = await fetch(`${config.llm.url}/v1/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+  const res = await postJsonRequest(
+    `${config.llm.url}/v1/chat/completions`,
+    {
       messages,
       temperature,
       top_p: 0.9,
       repeat_penalty: 1.03,
       max_tokens: maxTokens,
       stop: ['<|im_end|>', '<|endoftext|>', '<end_of_turn>', '\nOriginal', '\nuser'],
-    }),
-    signal: AbortSignal.timeout(timeoutMs),
-  })
+    },
+    timeoutMs,
+  )
 
   if (!res.ok) {
-    const errorBody = await res.text().catch(() => '')
-    throw new Error(`HTTP ${res.status} from LLM server: ${errorBody}`)
+    throw new Error(`HTTP ${res.status} from LLM server: ${res.text}`)
   }
 
   lastServerOk = true
-  const data = await res.json()
+  const data = JSON.parse(res.text)
   const content = data?.choices?.at(0)?.message?.content || ''
   return sanitizeLlmOutput(content, originalInput)
 }
