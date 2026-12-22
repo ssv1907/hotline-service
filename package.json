@@ -1,6 +1,6 @@
 {
   "name": "hotline-service",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Multilingual SIP/FreeSWITCH hotline call recorder, Whisper ASR transcriber, LLM translator, and web call log.",
   "main": "server.js",
   "type": "module",
